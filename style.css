@@ -44,8 +44,7 @@ nav a[aria-current]:after,nav a:hover:after{transform:scaleX(1)}
 .letter{--w:17%;--angle:-15deg;bottom:-8%;left:-.7%}
 .cherry{--w:22.5%;bottom:-4.5%;right:-5.2%}
 .bloom2{--angle:14deg;right:18.4%;bottom:-7.4%}
-.title{position:absolute;inset:0;animation:arrive .6s ease-out}
-@keyframes arrive{from{opacity:0;transform:translateY(10px)}}
+.title{position:absolute;inset:0}
 .title>*{position:absolute;white-space:nowrap}
 h1{left:50%;top:44%;transform:translate(-50%,-50%) rotate(-6.5deg);font:400 14.95cqw/1 Cover,Round,sans-serif;letter-spacing:.05cqw;color:#5d0015;paint-order:stroke fill;-webkit-text-stroke:1.24cqw var(--pink)}
 .label,.author{padding:.03em .32em .12em;font-weight:600;line-height:1.12}
@@ -204,3 +203,95 @@ dialog::backdrop{background:#24020f9c}
   *,*:after{transition:none!important;animation:none!important}
 }
 .tools [hidden]{display:none}
+
+/* Navigation turns the sheet below the fixed masthead. Reports turn inside the reader. */
+.pager{display:flex;justify-content:center;align-items:center;gap:clamp(6px,3vw,28px);background:var(--cream);border-top:1px solid var(--blue);padding:6px 8px;font:600 16px/1.2 Round,Arial,sans-serif}
+.pager button{display:flex;align-items:center;justify-content:center;gap:7px;padding:0 14px;min-height:40px;border-radius:22px}
+.pager button:hover:enabled{background:var(--pink)}
+.pager button:disabled{opacity:.35;cursor:default}
+.pager svg{width:20px}
+.previous svg{transform:rotate(180deg)}
+.pager output{text-align:center;min-width:105px;font-variant-numeric:tabular-nums}
+section[tabindex="-1"]:focus{outline:none}
+@media(max-width:530px){
+  .pager button{padding:0 15px;background:#ffe5eb}
+  .pager button span{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  html[data-turn="site"] header{view-transition-name:bar}
+  html[data-turn="report"] .reader{view-transition-name:reader}
+  html[data-turn]::view-transition-group(*){animation-duration:0s}
+  html[data-turn]::view-transition-image-pair(*){isolation:isolate}
+  html[data-turn]::view-transition-old(*),html[data-turn]::view-transition-new(*){animation:none;mix-blend-mode:normal}
+  html[data-turn="site"]::view-transition-group(bar){z-index:3}
+  html[data-turn="report"]::view-transition-group(reader){z-index:2;overflow:hidden}
+  html[data-turn="site"]::view-transition-image-pair(root){clip-path:inset(var(--bar) 0 0 0)}
+  html[data-turn]{--hinge:0%;--angle:-92deg;--lift:3%;--duration:620ms}
+  html[data-turn="report"]{--duration:480ms}
+  html.backward{--hinge:100%;--angle:92deg;--lift:-3%}
+  html[data-turn="site"]::view-transition-old(root),html[data-turn="report"]::view-transition-old(reader){
+    z-index:2;backface-visibility:hidden;transform-origin:var(--hinge) center;
+    animation:turn-sheet var(--duration) cubic-bezier(.34,.05,.25,1) both;
+    box-shadow:0 0 36px 5px #28061366;
+  }
+  html[data-turn="site"]::view-transition-new(root),html[data-turn="report"]::view-transition-new(reader){
+    z-index:1;animation:uncover var(--duration) ease-out both;
+  }
+  @keyframes turn-sheet{
+    0%{transform:perspective(175vw) rotateY(0);filter:brightness(1)}
+    35%{filter:brightness(.98)}
+    100%{transform:perspective(175vw) rotateY(var(--angle));filter:brightness(.7)}
+  }
+  @keyframes uncover{
+    from{transform:translateX(var(--lift));filter:brightness(.76)}
+    to{transform:translateX(0);filter:brightness(1)}
+  }
+  @keyframes unfold{
+    from{opacity:0;transform:perspective(1500px) rotateY(-17deg)}
+    to{opacity:1;transform:perspective(1500px) rotateY(0deg) translateY(0)}
+  }
+  @keyframes rise{
+    from{opacity:0;translate:0 18px}
+    to{opacity:1;translate:0 0}
+  }
+  @keyframes place{
+    from{opacity:0;translate:0 -12px;scale:.74;rotate:-9deg}
+    64%{opacity:1;scale:1.055;rotate:3deg}
+    to{opacity:1;translate:0 0;scale:1;rotate:0deg}
+  }
+  @keyframes write{
+    from{clip-path:inset(0 100% 0 0)}
+    to{clip-path:inset(0)}
+  }
+  .paper.arrived,.bio.arrived article,.notebook.arrived,.postage.arrived{
+    transform-origin:left center;animation:unfold .68s cubic-bezier(.18,.78,.22,1) backwards;
+  }
+  .arrived .label,.arrived .sticker,.arrived .check-stars,.arrived .photos,.arrived .daisy,.arrived .folder img{
+    animation:place .53s cubic-bezier(.22,.65,.32,1) var(--delay,.24s) backwards;
+  }
+  .arrived .bow{--delay:.14s}
+  .arrived .stamp{--delay:.22s}
+  .arrived .letter,.arrived .daisy{--delay:.32s}
+  .arrived .cherry{--delay:.38s}
+  .arrived .bloom1,.arrived .bloom2,.arrived .folder img{--delay:.46s}
+  .arrived h1,.arrived .author,.arrived .cta,.arrived .portrait,.arrived .signature,
+  .arrived .sparkles,.arrived .outlined,.arrived li,.arrived article p,.postage.arrived p{
+    animation:rise .52s cubic-bezier(.15,.7,.23,1) var(--wait,.16s) backwards;
+  }
+  .arrived h1{--wait:.12s}
+  .arrived .author,.arrived .portrait{--wait:.32s}
+  .arrived .cta,.arrived .signature,.arrived .sparkles{--wait:.48s}
+  .arrived p:nth-of-type(2){--wait:.24s}
+  .arrived p:nth-of-type(3){--wait:.32s}
+  .arrived li{--wait:calc(.09s + var(--order) * .075s)}
+  .bio.arrived h2{animation:write .72s ease-out .16s backwards}
+  dialog[open]{animation:unfold .4s cubic-bezier(.18,.78,.22,1) backwards;transform-origin:15% center}
+  dialog[open]::backdrop{animation:dim .32s ease-out}
+  @keyframes dim{from{background:transparent}}
+  dialog[open] .intro{animation:rise .4s ease-out .08s backwards}
+  nav.open{animation:rise .25s ease-out}
+  .projects li svg:first-child{transition:transform .45s}
+  .projects li a:hover svg:first-child{transform:rotate(72deg)}
+  .cta svg{transition:translate .25s}
+  .cta:hover svg{translate:4px 0}
+}
